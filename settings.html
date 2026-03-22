@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="Rebecca's Assistant - 设置页面">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Rebecca">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Rebecca's Assistant">
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📅</text></svg>">
+
+    <title>设置 - Rebecca's Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        /* 移动端优化 */
+        @media (max-width: 768px) {
+            body {
+                padding: 0;
+                overscroll-behavior-y: none;
+                -webkit-overflow-scrolling: touch;
+            }
+            .max-w-4xl {
+                padding: 0;
+            }
+            .mobile-nav {
+                display: flex !important;
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                z-index: 1000;
+                background: white;
+                border-top: 1px solid #e5e7eb;
+                box-shadow: 0 -4px 6px rgba(0, 0, 0, 0.1);
+                padding-bottom: env(safe-area-inset-bottom);
+            }
+            .mobile-hide {
+                display: none !important;
+            }
+            .glass-card {
+                margin: 0 0 16px 0;
+                border-radius: 0;
+            }
+        }
+
+        @media (min-width: 769px) {
+            .mobile-nav {
+                display: none !important;
+            }
+        }
+
+        /* 触摸优化 */
+        @media (hover: none) and (pointer: coarse) {
+            button, a {
+                min-height: 44px;
+            }
+            input[type="text"],
+            input[type="password"],
+            textarea,
+            select {
+                font-size: 16px;
+            }
+        }
+
+        /* 安全区域适配 */
+        @supports (padding: max(0px)) {
+            .mobile-nav {
+                padding-bottom: max(16px, env(safe-area-inset-bottom));
+            }
+            .glass-card {
+                padding-left: max(16px, env(safe-area-inset-left));
+                padding-right: max(16px, env(safe-area-inset-right));
+            }
+        }
+
+        /* 底部导航项样式 */
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 4px;
+            text-decoration: none;
+            color: #6b7280;
+            transition: all 0.2s ease;
+        }
+
+        .nav-item:active {
+            color: #667eea;
+            transform: scale(0.95);
+        }
+
+        .nav-item.active {
+            color: #667eea;
+        }
+
+        .nav-item i {
+            font-size: 20px;
+            margin-bottom: 2px;
+        }
+
+        .nav-item span {
+            font-size: 11px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div class="max-w-4xl mx-auto">
+        <!-- 顶部导航 -->
+        <div class="glass-card rounded-2xl p-6 mb-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <button onclick="window.location.href='index.html'" class="text-gray-600 hover:text-gray-900 transition">
+                        <i class="fa fa-arrow-left text-xl"></i>
+                    </button>
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-900">设置</h1>
+                        <p class="text-gray-600 text-sm">管理你的数据和偏好</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 数据统计 -->
+        <div class="glass-card rounded-2xl p-6 mb-6">
+            <h2 class="text-lg font-bold text-gray-900 mb-4">
+                <i class="fa fa-chart-bar text-indigo-500 mr-2"></i>数据统计
+            </h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="bg-gray-50 rounded-xl p-4 text-center">
+                    <div class="text-2xl font-bold text-indigo-600" id="statTotal">0</div>
+                    <div class="text-gray-600 text-sm">总任务</div>
+                </div>
+                <div class="bg-gray-50 rounded-xl p-4 text-center">
+                    <div class="text-2xl font-bold text-green-600" id="statCompleted">0</div>
+                    <div class="text-gray-600 text-sm">已完成</div>
+                </div>
+                <div class="bg-gray-50 rounded-xl p-4 text-center">
+                    <div class="text-2xl font-bold text-blue-600" id="statWork">0</div>
+                    <div class="text-gray-600 text-sm">工作任务</div>
+                </div>
+                <div class="bg-gray-50 rounded-xl p-4 text-center">
+                    <div class="text-2xl font-bold text-pink-600" id="statLife">0</div>
+                    <div class="text-gray-600 text-sm">生活任务</div>
+                </div>
+            </div>
+            <div class="mt-4 p-4 bg-gray-50 rounded-xl">
+                <div class="flex items-center justify-between text-sm">
+                    <span class="text-gray-600">数据大小：</span>
+                    <span class="font-medium text-gray-900" id="dataSize">0 KB</span>
+                </div>
+                <div class="flex items-center justify-between text-sm mt-2">
+                    <span class="text-gray-600">备份数量：</span>
+                    <span class="font-medium text-gray-900" id="backupCount">0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 数据管理 -->
+        <div class="glass-card rounded-2xl p-6 mb-6">
+            <h2 class="text-lg font-bold text-gray-900 mb-4">
+                <i class="fa fa-database text-purple-500 mr-2"></i>数据管理
+            </h2>
+
+            <div class="space-y-4">
+                <!-- 导出数据 -->
+                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+                    <div>
+                        <h3 class="font-semibold text-gray-900">导出数据</h3>
+                        <p class="text-sm text-gray-600 mt-1">将所有任务导出为JSON文件</p>
+                    </div>
+                    <button onclick="dataManager.exportData()" class="btn-primary text-white px-6 py-2 rounded-lg font-medium">
+                        <i class="fa fa-download mr-2"></i>导出
+                    </button>
+                </div>
+
+                <!-- 导入数据 -->
+                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+                    <div>
+                        <h3 class="font-semibold text-gray-900">导入数据</h3>
+                        <p class="text-sm text-gray-600 mt-1">从JSON文件导入任务数据</p>
+                    </div>
+                    <div>
+                        <input type="file" id="importFile" accept=".json" class="hidden" onchange="handleImport(this)">
+                        <button onclick="document.getElementById('importFile').click()" class="bg-white border-2 border-indigo-500 text-indigo-600 px-6 py-2 rounded-lg font-medium hover:bg-indigo-50 transition">
+                            <i class="fa fa-upload mr-2"></i>导入
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 创建备份 -->
+                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+                    <div>
+                        <h3 class="font-semibold text-gray-900">创建备份</h3>
+                        <p class="text-sm text-gray-600 mt-1">在本地创建数据备份</p>
+                    </div>
+                    <button onclick="dataManager.createBackup()" class="bg-white border-2 border-purple-500 text-purple-600 px-6 py-2 rounded-lg font-medium hover:bg-purple-50 transition">
+                        <i class="fa fa-save mr-2"></i>备份
+                    </button>
+                </div>
+
+                <!-- 清除数据 -->
+                <div class="flex items-center justify-between p-4 bg-red-50 rounded-xl">
+                    <div>
+                        <h3 class="font-semibold text-red-900">清除所有数据</h3>
+                        <p class="text-sm text-red-600 mt-1">删除所有任务和备份（不可恢复）</p>
+                    </div>
+                    <button onclick="dataManager.clearAllData()" class="bg-red-500 text-white px-6 py-2 rounded-lg font-medium hover:bg-red-600 transition">
+                        <i class="fa fa-trash mr-2"></i>清除
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI 配置 -->
+        <div class="glass-card rounded-2xl p-6 mb-6">
+            <h2 class="text-lg font-bold text-gray-900 mb-4">
+                <i class="fa fa-robot text-purple-500 mr-2"></i>AI 配置
+            </h2>
+
+            <div class="space-y-4">
+                <!-- API 密钥状态 -->
+                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+                    <div>
+                        <h3 class="font-semibold text-gray-900">Claude API 密钥</h3>
+                        <p class="text-sm text-gray-600 mt-1" id="apiKeyStatus">未配置</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span id="apiStatusBadge" class="px-3 py-1 bg-gray-200 text-gray-700 rounded-full text-sm font-medium">未配置</span>
+                    </div>
+                </div>
+
+                <!-- 配置 API 密钥 -->
+                <div class="p-4 bg-gray-50 rounded-xl">
+                    <h3 class="font-semibold text-gray-900 mb-3">配置 API 密钥</h3>
+                    <div class="flex gap-3 mb-3">
+                        <input type="password" id="apiKeyInput" placeholder="sk-ant-api03-..." class="flex-1 px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500">
+                        <button onclick="saveApiKey()" class="btn-primary text-white px-6 py-2 rounded-lg font-medium">
+                            <i class="fa fa-save mr-2"></i>保存
+                        </button>
+                    </div>
+                    <p class="text-xs text-gray-500">
+                        <i class="fa fa-info-circle mr-1"></i>
+                        请在 <a href="https://console.anthropic.com/" target="_blank" class="text-purple-600 hover:underline">Anthropic Console</a> 获取 API 密钥
+                    </p>
+                </div>
+
+                <!-- 清除密钥 -->
+                <div class="flex items-center justify-between p-4 bg-orange-50 rounded-xl">
+                    <div>
+                        <h3 class="font-semibold text-orange-900">清除 API 密钥</h3>
+                        <p class="text-sm text-orange-600 mt-1">删除保存的 API 密钥</p>
+                    </div>
+                    <button onclick="clearApiKey()" class="bg-orange-500 text-white px-6 py-2 rounded-lg font-medium hover:bg-orange-600 transition">
+                        <i class="fa fa-trash mr-2"></i>清除
+                    </button>
+                </div>
+
+                <!-- AI 功能说明 -->
+                <div class="p-4 bg-purple-50 rounded-xl">
+                    <h3 class="font-semibold text-purple-900 mb-2">
+                        <i class="fa fa-magic mr-2"></i>AI 功能
+                    </h3>
+                    <ul class="text-sm text-purple-800 space-y-1">
+                        <li>• 智能任务拆解：将复杂任务自动拆分成子任务</li>
+                        <li>• 优先级建议：基于任务状态提供智能建议</li>
+                        <li>• 日报生成：自动生成每日工作日报</li>
+                        <li>• 周报生成：自动生成每周工作总结</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- 备份历史 -->
+        <div class="glass-card rounded-2xl p-6 mb-6">
+            <h2 class="text-lg font-bold text-gray-900 mb-4">
+                <i class="fa fa-history text-green-500 mr-2"></i>备份历史
+            </h2>
+            <div id="backupList" class="space-y-3">
+                <div class="text-center text-gray-400 py-8">
+                    <i class="fa fa-archive text-4xl mb-2"></i>
+                    <p>暂无备份</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 密码管理 -->
+        <div class="glass-card rounded-2xl p-6 mb-6">
+            <h2 class="text-lg font-bold text-gray-900 mb-4">
+                <i class="fa fa-shield text-purple-500 mr-2"></i>密码管理
+            </h2>
+
+            <div class="space-y-4">
+                <!-- 修改密码 -->
+                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+                    <div>
+                        <h3 class="font-semibold text-gray-900">修改密码</h3>
+                        <p class="text-sm text-gray-600 mt-1">更改应用访问密码</p>
+                    </div>
+                    <button onclick="showChangePasswordModal()" class="bg-indigo-500 text-white px-6 py-2 rounded-lg font-medium hover:bg-indigo-600 transition">
+                        <i class="fa fa-key mr-2"></i>修改
+                    </button>
+                </div>
+
+                <!-- 锁定应用 -->
+                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+                    <div>
+                        <h3 class="font-semibold text-gray-900">锁定应用</h3>
+                        <p class="text-sm text-gray-600 mt-1">立即锁定，需要密码才能访问</p>
+                    </div>
+                    <button onclick="lockApp()" class="bg-orange-500 text-white px-6 py-2 rounded-lg font-medium hover:bg-orange-600 transition">
+                        <i class="fa fa-lock mr-2"></i>锁定
+                    </button>
+                </div>
+
+                <!-- 密码提示 -->
+                <div class="p-4 bg-blue-50 rounded-xl">
+                    <h4 class="font-semibold text-blue-900 mb-2">
+                        <i class="fa fa-info-circle mr-2"></i>关于密码安全
+                    </h4>
+                    <ul class="text-sm text-blue-800 space-y-1">
+                        <li>• 密码存储在本地浏览器中</li>
+                        <li>• 密码经过哈希处理，不存储明文</li>
+                        <li>• 清除浏览器数据将删除密码</li>
+                        <li>• 忘记密码需要重新设置</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- 关于 -->
+        <div class="glass-card rounded-2xl p-6">
+            <h2 class="text-lg font-bold text-gray-900 mb-4">
+                <i class="fa fa-info-circle text-blue-500 mr-2"></i>关于
+            </h2>
+            <div class="space-y-3 text-gray-700">
+                <div class="flex items-center justify-between">
+                    <span class="text-gray-600">应用名称</span>
+                    <span class="font-medium">Rebecca's Assistant</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-gray-600">版本</span>
+                    <span class="font-medium">v1.0.0</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-gray-600">数据存储</span>
+                    <span class="font-medium">本地存储 (LocalStorage)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 移动端底部导航 -->
+    <nav class="mobile-nav">
+        <a href="index.html" class="nav-item">
+            <i class="fa fa-home"></i>
+            <span>主页</span>
+        </a>
+        <a href="calendar.html" class="nav-item">
+            <i class="fa fa-calendar"></i>
+            <span>日历</span>
+        </a>
+        <a href="javascript:void(0)" onclick="window.location.href='index.html?action=new'" class="nav-item">
+            <i class="fa fa-plus-circle"></i>
+            <span>新建</span>
+        </a>
+        <a href="ai-reports.html" class="nav-item">
+            <i class="fa fa-robot"></i>
+            <span>AI</span>
+        </a>
+        <a href="settings.html" class="nav-item active">
+            <i class="fa fa-cog"></i>
+            <span>设置</span>
+        </a>
+    </nav>
+
+    <!-- 通知弹窗 -->
+    <div id="notification" class="fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg transform translate-x-full transition-transform duration-300 z-50">
+        <span id="notificationText"></span>
+    </div>
+
+    <script src="js/password-lock.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/data-manager.js"></script>
+    <script src="js/ai-service.js"></script>
+    <script>
+        let dataManager;
+        let app;
+        let aiService;
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            app = new PersonalAssistant();
+            dataManager = new DataManager(app);
+            aiService = new AIService();
+            updateStats();
+            renderBackups();
+            updateApiKeyStatus();
+        });
+
+        // 更新统计数据
+        function updateStats() {
+            const stats = dataManager.getDataStats();
+
+            document.getElementById('statTotal').textContent = stats.totalTasks;
+            document.getElementById('statCompleted').textContent = stats.completedTasks;
+            document.getElementById('statWork').textContent = stats.workTasks;
+            document.getElementById('statLife').textContent = stats.lifeTasks;
+            document.getElementById('dataSize').textContent = formatBytes(stats.dataSize);
+            document.getElementById('backupCount').textContent = stats.backupCount;
+        }
+
+        // 渲染备份列表
+        function renderBackups() {
+            const backups = dataManager.getBackups();
+            const container = document.getElementById('backupList');
+
+            if (backups.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center text-gray-400 py-8">
+                        <i class="fa fa-archive text-4xl mb-2"></i>
+                        <p>暂无备份</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = backups.map((backup, index) => `
+                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+                    <div>
+                        <div class="font-medium text-gray-900">
+                            <i class="fa fa-calendar mr-2 text-gray-400"></i>
+                            ${dataManager.formatDate(backup.backupDate)}
+                        </div>
+                        <div class="text-sm text-gray-600 mt-1">
+                            ${backup.tasks.length} 个任务
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="restoreBackup(${index})" class="bg-indigo-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-600 transition">
+                            <i class="fa fa-refresh mr-1"></i>恢复
+                        </button>
+                        <button onclick="deleteBackup(${index})" class="bg-red-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-red-600 transition">
+                            <i class="fa fa-trash mr-1"></i>删除
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 处理导入
+        async function handleImport(input) {
+            const file = input.files[0];
+            if (!file) return;
+
+            try {
+                const result = await dataManager.importData(file);
+                showNotification(result.message, 'success');
+                updateStats();
+                renderBackups();
+            } catch (error) {
+                showNotification(error.message, 'error');
+            }
+
+            input.value = '';
+        }
+
+        // 恢复备份
+        function restoreBackup(index) {
+            try {
+                dataManager.restoreBackup(index);
+                showNotification('备份已恢复', 'success');
+                updateStats();
+                renderBackups();
+            } catch (error) {
+                showNotification(error.message, 'error');
+            }
+        }
+
+        // 删除备份
+        function deleteBackup(index) {
+            if (confirm('确定要删除这个备份吗？')) {
+                const backups = dataManager.getBackups();
+                backups.splice(index, 1);
+                localStorage.setItem(dataManager.backupKey, JSON.stringify(backups));
+                renderBackups();
+                updateStats();
+                showNotification('备份已删除', 'success');
+            }
+        }
+
+        // 格式化字节大小
+        function formatBytes(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+        }
+
+        // AI API 密钥相关函数
+        function updateApiKeyStatus() {
+            const statusEl = document.getElementById('apiKeyStatus');
+            const badgeEl = document.getElementById('apiStatusBadge');
+
+            if (aiService.isConfigured()) {
+                statusEl.textContent = '已配置';
+                badgeEl.textContent = '已配置';
+                badgeEl.className = 'px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm font-medium';
+            } else {
+                statusEl.textContent = '未配置';
+                badgeEl.textContent = '未配置';
+                badgeEl.className = 'px-3 py-1 bg-gray-200 text-gray-700 rounded-full text-sm font-medium';
+            }
+        }
+
+        function saveApiKey() {
+            const input = document.getElementById('apiKeyInput');
+            const key = input.value.trim();
+
+            if (!key) {
+                showNotification('请输入 API 密钥', 'error');
+                return;
+            }
+
+            if (!key.startsWith('sk-ant-')) {
+                showNotification('API 密钥格式不正确，应以 sk-ant- 开头', 'error');
+                return;
+            }
+
+            aiService.setApiKey(key);
+            input.value = '';
+            updateApiKeyStatus();
+            showNotification('API 密钥已保存', 'success');
+        }
+
+        function clearApiKey() {
+            if (confirm('确定要清除 API 密钥吗？')) {
+                aiService.clearApiKey();
+                updateApiKeyStatus();
+                showNotification('API 密钥已清除', 'success');
+            }
+        }
+
+        // 显示修改密码弹窗
+        function showChangePasswordModal() {
+            const modal = document.createElement('div');
+            modal.id = 'changePasswordModal';
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0, 0, 0, 0.5);
+                backdrop-filter: blur(4px);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 9999;
+            `;
+
+            modal.innerHTML = `
+                <div style="
+                    background: white;
+                    border-radius: 20px;
+                    padding: 32px;
+                    max-width: 400px;
+                    width: 90%;
+                    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+                ">
+                    <div style="text-align: center; margin-bottom: 24px;">
+                        <h3 style="font-size: 24px; font-weight: bold; color: #1f2937;">修改密码</h3>
+                    </div>
+
+                    <div style="margin-bottom: 16px;">
+                        <label style="display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 8px;">原密码</label>
+                        <input
+                            type="password"
+                            id="oldPassword"
+                            placeholder="请输入原密码"
+                            style="
+                                width: 100%;
+                                padding: 12px 16px;
+                                border: 2px solid #e5e7eb;
+                                border-radius: 8px;
+                                font-size: 16px;
+                                outline: none;
+                                box-sizing: border-box;
+                            "
+                            onfocus="this.style.borderColor='#667eea'"
+                            onblur="this.style.borderColor='#e5e7eb'"
+                        />
+                    </div>
+
+                    <div style="margin-bottom: 16px;">
+                        <label style="display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 8px;">新密码</label>
+                        <input
+                            type="password"
+                            id="newPassword"
+                            placeholder="请输入新密码（至少4位）"
+                            style="
+                                width: 100%;
+                                padding: 12px 16px;
+                                border: 2px solid #e5e7eb;
+                                border-radius: 8px;
+                                font-size: 16px;
+                                outline: none;
+                                box-sizing: border-box;
+                            "
+                            onfocus="this.style.borderColor='#667eea'"
+                            onblur="this.style.borderColor='#e5e7eb'"
+                        />
+                    </div>
+
+                    <div style="margin-bottom: 24px;">
+                        <label style="display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 8px;">确认新密码</label>
+                        <input
+                            type="password"
+                            id="newPasswordConfirm"
+                            placeholder="请再次输入新密码"
+                            style="
+                                width: 100%;
+                                padding: 12px 16px;
+                                border: 2px solid #e5e7eb;
+                                border-radius: 8px;
+                                font-size: 16px;
+                                outline: none;
+                                box-sizing: border-box;
+                            "
+                            onfocus="this.style.borderColor='#667eea'"
+                            onblur="this.style.borderColor='#e5e7eb'"
+                        />
+                    </div>
+
+                    <div id="changePasswordError" style="
+                        display: none;
+                        background: #fee2e2;
+                        color: #991b1b;
+                        padding: 12px;
+                        border-radius: 8px;
+                        font-size: 14px;
+                        margin-bottom: 20px;
+                    "></div>
+
+                    <div style="display: flex; gap: 12px;">
+                        <button
+                            onclick="closeChangePasswordModal()"
+                            style="
+                                flex: 1;
+                                padding: 12px;
+                                background: #f3f4f6;
+                                color: #6b7280;
+                                border: none;
+                                border-radius: 8px;
+                                font-size: 16px;
+                                font-weight: 500;
+                                cursor: pointer;
+                            "
+                        >
+                            取消
+                        </button>
+                        <button
+                            onclick="handleChangePassword()"
+                            style="
+                                flex: 1;
+                                padding: 12px;
+                                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                                color: white;
+                                border: none;
+                                border-radius: 8px;
+                                font-size: 16px;
+                                font-weight: 600;
+                                cursor: pointer;
+                            "
+                        >
+                            确认修改
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            document.body.appendChild(modal);
+            document.body.style.overflow = 'hidden';
+        }
+
+        // 关闭修改密码弹窗
+        function closeChangePasswordModal() {
+            const modal = document.getElementById('changePasswordModal');
+            if (modal) {
+                modal.remove();
+                document.body.style.overflow = '';
+            }
+        }
+
+        // 处理修改密码
+        function handleChangePassword() {
+            const oldPassword = document.getElementById('oldPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('newPasswordConfirm').value;
+            const errorDiv = document.getElementById('changePasswordError');
+
+            if (!window.PasswordLock) {
+                alert('密码功能未加载，请刷新页面');
+                return;
+            }
+
+            const lock = new window.PasswordLock();
+
+            try {
+                lock.changePassword(oldPassword, newPassword);
+
+                if (newPassword !== confirmPassword) {
+                    errorDiv.textContent = '两次输入的新密码不一致';
+                    errorDiv.style.display = 'block';
+                    return;
+                }
+
+                closeChangePasswordModal();
+                showNotification('密码修改成功！', 'success');
+            } catch (error) {
+                errorDiv.textContent = error.message;
+                errorDiv.style.display = 'block';
+            }
+        }
+
+        // 锁定应用
+        function lockApp() {
+            if (!window.PasswordLock) {
+                alert('密码功能未加载，请刷新页面');
+                return;
+            }
+
+            if (confirm('确定要锁定应用吗？')) {
+                const lock = new window.PasswordLock();
+                lock.lock();
+                window.location.reload();
+            }
+        }
+
+        // 显示通知
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            const text = document.getElementById('notificationText');
+
+            notification.className = `fixed top-4 right-4 ${type === 'success' ? 'bg-green-500' : 'bg-red-500'} text-white px-6 py-3 rounded-lg shadow-lg transition-transform duration-300 z-50`;
+            text.textContent = message;
+
+            notification.style.transform = 'translateX(0)';
+
+            setTimeout(() => {
+                notification.style.transform = 'translateX(calc(100% + 2rem))';
+            }, 3000);
+        }
+
+        // 注册 Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/service-worker.js')
+                    .then((registration) => {
+                        console.log('Service Worker 注册成功:', registration.scope);
+                    })
+                    .catch((error) => {
+                        console.log('Service Worker 注册失败:', error);
+                    });
+            });
+        }
+
+        // 移动端导航高亮
+        document.addEventListener('DOMContentLoaded', () => {
+            const currentPath = window.location.pathname.split('/').pop() || 'index.html';
+            document.querySelectorAll('.nav-item').forEach(item => {
+                const href = item.getAttribute('href');
+                if (href && (href === currentPath || (currentPath === '' && href === 'index.html'))) {
+                    item.classList.add('active');
+                } else if (href && href !== 'javascript:void(0)') {
+                    item.classList.remove('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

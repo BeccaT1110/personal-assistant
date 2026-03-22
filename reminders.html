@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="Rebecca's Assistant - 提醒设置">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Rebecca">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Rebecca's Assistant">
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📅</text></svg>">
+
+    <title>提醒设置 - Rebecca's Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+        .toggle-switch {
+            position: relative;
+            width: 60px;
+            height: 30px;
+        }
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: 0.3s;
+            border-radius: 30px;
+        }
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: 0.3s;
+            border-radius: 50%;
+        }
+        input:checked + .toggle-slider {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        input:checked + .toggle-slider:before {
+            transform: translateX(30px);
+        }
+
+        /* 移动端优化 */
+        @media (max-width: 768px) {
+            body {
+                padding: 0;
+                overscroll-behavior-y: none;
+                -webkit-overflow-scrolling: touch;
+            }
+            .max-w-4xl {
+                padding: 0;
+            }
+            .mobile-nav {
+                display: flex !important;
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                z-index: 1000;
+                background: white;
+                border-top: 1px solid #e5e7eb;
+                box-shadow: 0 -4px 6px rgba(0, 0, 0, 0.1);
+                padding-bottom: env(safe-area-inset-bottom);
+            }
+            .mobile-hide {
+                display: none !important;
+            }
+            .glass-card {
+                margin: 0 0 16px 0;
+                border-radius: 0;
+            }
+        }
+
+        @media (min-width: 769px) {
+            .mobile-nav {
+                display: none !important;
+            }
+        }
+
+        /* 触摸优化 */
+        @media (hover: none) and (pointer: coarse) {
+            button, a {
+                min-height: 44px;
+            }
+            input[type="text"],
+            input[type="password"],
+            input[type="time"],
+            input[type="number"],
+            select {
+                font-size: 16px;
+            }
+        }
+
+        /* 安全区域适配 */
+        @supports (padding: max(0px)) {
+            .mobile-nav {
+                padding-bottom: max(16px, env(safe-area-inset-bottom));
+            }
+            .glass-card {
+                padding-left: max(16px, env(safe-area-inset-left));
+                padding-right: max(16px, env(safe-area-inset-right));
+            }
+        }
+
+        /* 底部导航项样式 */
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 4px;
+            text-decoration: none;
+            color: #6b7280;
+            transition: all 0.2s ease;
+        }
+
+        .nav-item:active {
+            color: #667eea;
+            transform: scale(0.95);
+        }
+
+        .nav-item.active {
+            color: #667eea;
+        }
+
+        .nav-item i {
+            font-size: 20px;
+            margin-bottom: 2px;
+        }
+
+        .nav-item span {
+            font-size: 11px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div class="max-w-4xl mx-auto">
+        <!-- 顶部导航 -->
+        <div class="glass-card rounded-2xl p-6 mb-6">
+            <div class="flex items-center gap-4">
+                <a href="index.html" class="text-gray-600 hover:text-gray-900 transition">
+                    <i class="fa fa-arrow-left text-xl"></i>
+                </a>
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-900">提醒设置</h1>
+                    <p class="text-gray-600 text-sm">配置任务提醒和通知</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 通知权限 -->
+        <div class="glass-card rounded-2xl p-6 mb-6">
+            <h2 class="text-lg font-bold text-gray-900 mb-4">
+                <i class="fa fa-bell text-purple-500 mr-2"></i>通知权限
+            </h2>
+            <div class="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+                <div>
+                    <h3 class="font-semibold text-gray-900">浏览器通知</h3>
+                    <p class="text-sm text-gray-600 mt-1" id="permissionStatus">检查中...</p>
+                </div>
+                <div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="permissionToggle" onchange="togglePermission()">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+            <div class="mt-4 p-4 bg-blue-50 rounded-xl">
+                <p class="text-sm text-blue-800">
+                    <i class="fa fa-info-circle mr-2"></i>
+                    启用通知后，你会在任务到期时收到提醒。请确保浏览器允许通知权限。
+                </p>
+            </div>
+        </div>
+
+        <!-- 每日提醒 -->
+        <div class="glass-card rounded-2xl p-6 mb-6">
+            <h2 class="text-lg font-bold text-gray-900 mb-4">
+                <i class="fa fa-sunrise text-yellow-500 mr-2"></i>每日提醒
+            </h2>
+            <div class="flex items-center justify-between p-4 bg-gray-50 rounded-xl mb-4">
+                <div>
+                    <h3 class="font-semibold text-gray-900">启用每日提醒</h3>
+                    <p class="text-sm text-gray-600 mt-1">每天定时发送任务摘要</p>
+                </div>
+                <div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="dailyReminderToggle" checked onchange="toggleDailyReminder()">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+            <div class="p-4 bg-gray-50 rounded-xl">
+                <label class="block text-sm font-medium text-gray-700 mb-2">提醒时间</label>
+                <input type="time" id="reminderTime" value="09:00" onchange="setReminderTime(this.value)" class="px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500">
+                <p class="text-xs text-gray-500 mt-2">系统会在每天这个时间发送今日任务摘要</p>
+            </div>
+        </div>
+
+        <!-- 任务提醒规则 -->
+        <div class="glass-card rounded-2xl p-6 mb-6">
+            <h2 class="text-lg font-bold text-gray-900 mb-4">
+                <i class="fa fa-clock-o text-orange-500 mr-2"></i>任务提醒规则
+            </h2>
+            <div class="space-y-3">
+                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
+                            <span class="text-lg">🔴</span>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-gray-900">1小时前</h4>
+                            <p class="text-xs text-gray-500">任务截止前1小时提醒</p>
+                        </div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" checked disabled>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
+                            <span class="text-lg">🟡</span>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-gray-900">30分钟前</h4>
+                            <p class="text-xs text-gray-500">任务截止前30分钟提醒</p>
+                        </div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" checked disabled>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+                            <span class="text-lg">🟢</span>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-gray-900">15分钟前</h4>
+                            <p class="text-xs text-gray-500">任务截止前15分钟提醒</p>
+                        </div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" checked disabled>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                            <span class="text-lg">⏰</span>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-gray-900">5分钟前</h4>
+                            <p class="text-xs text-gray-500">任务截止前5分钟提醒</p>
+                        </div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" checked disabled>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+            <p class="text-xs text-gray-500 mt-4">
+                <i class="fa fa-info-circle mr-1"></i>
+                这些提醒规则自动启用，确保你不会错过重要任务
+            </p>
+        </div>
+
+        <!-- 当前任务状态 -->
+        <div class="glass-card rounded-2xl p-6 mb-6">
+            <h2 class="text-lg font-bold text-gray-900 mb-4">
+                <i class="fa fa-tasks text-green-500 mr-2"></i>当前任务状态
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="p-4 bg-red-50 rounded-xl">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-red-700 font-semibold">逾期任务</span>
+                        <span class="text-2xl font-bold text-red-600" id="overdueCount">0</span>
+                    </div>
+                    <div id="overdueTasks" class="text-sm text-red-600">
+                        暂无逾期任务
+                    </div>
+                </div>
+                <div class="p-4 bg-orange-50 rounded-xl">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-orange-700 font-semibold">即将到期</span>
+                        <span class="text-2xl font-bold text-orange-600" id="upcomingCount">0</span>
+                    </div>
+                    <div id="upcomingTasks" class="text-sm text-orange-600">
+                        暂无即将到期任务
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 测试通知 -->
+        <div class="glass-card rounded-2xl p-6 mb-6">
+            <h2 class="text-lg font-bold text-gray-900 mb-4">
+                <i class="fa fa-flask text-purple-500 mr-2"></i>测试通知
+            </h2>
+            <div class="space-y-3">
+                <button onclick="testNotification()" class="w-full p-4 bg-gray-50 hover:bg-gray-100 rounded-xl text-left transition">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h4 class="font-semibold text-gray-900">发送测试通知</h4>
+                            <p class="text-sm text-gray-600">验证通知功能是否正常工作</p>
+                        </div>
+                        <i class="fa fa-chevron-right text-gray-400"></i>
+                    </div>
+                </button>
+                <button onclick="testDailyReminder()" class="w-full p-4 bg-gray-50 hover:bg-gray-100 rounded-xl text-left transition">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h4 class="font-semibold text-gray-900">预览每日提醒</h4>
+                            <p class="text-sm text-gray-600">查看每日提醒的内容</p>
+                        </div>
+                        <i class="fa fa-chevron-right text-gray-400"></i>
+                    </div>
+                </button>
+            </div>
+        </div>
+
+        <!-- 清除提醒历史 -->
+        <div class="glass-card rounded-2xl p-6">
+            <h2 class="text-lg font-bold text-gray-900 mb-4">
+                <i class="fa fa-eraser text-gray-500 mr-2"></i>数据管理
+            </h2>
+            <button onclick="clearReminderHistory()" class="w-full p-4 bg-gray-50 hover:bg-gray-100 rounded-xl text-left transition">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h4 class="font-semibold text-gray-900">清除提醒历史</h4>
+                        <p class="text-sm text-gray-600">清除已发送的提醒记录（不会影响任务）</p>
+                    </div>
+                    <i class="fa fa-chevron-right text-gray-400"></i>
+                </div>
+            </button>
+        </div>
+    </div>
+
+    <!-- 移动端底部导航 -->
+    <nav class="mobile-nav">
+        <a href="index.html" class="nav-item">
+            <i class="fa fa-home"></i>
+            <span>主页</span>
+        </a>
+        <a href="calendar.html" class="nav-item">
+            <i class="fa fa-calendar"></i>
+            <span>日历</span>
+        </a>
+        <a href="javascript:void(0)" onclick="window.location.href='index.html?action=new'" class="nav-item">
+            <i class="fa fa-plus-circle"></i>
+            <span>新建</span>
+        </a>
+        <a href="ai-reports.html" class="nav-item">
+            <i class="fa fa-robot"></i>
+            <span>AI</span>
+        </a>
+        <a href="reminders.html" class="nav-item active">
+            <i class="fa fa-bell"></i>
+            <span>提醒</span>
+        </a>
+    </nav>
+
+    <!-- 通知弹窗 -->
+    <div id="notification" class="fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg transform translate-x-full transition-transform duration-300 z-50">
+        <span id="notificationText"></span>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script src="js/notification-service.js"></script>
+    <script>
+        let app;
+        let notificationService;
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            app = new PersonalAssistant();
+            notificationService = new NotificationService(app);
+            updateUI();
+        });
+
+        // 更新UI
+        function updateUI() {
+            updatePermissionStatus();
+            updateTaskStatus();
+        }
+
+        // 更新权限状态
+        function updatePermissionStatus() {
+            const statusEl = document.getElementById('permissionStatus');
+            const toggleEl = document.getElementById('permissionToggle');
+
+            if (!('Notification' in window)) {
+                statusEl.textContent = '当前浏览器不支持通知';
+                statusEl.className = 'text-sm text-red-600 mt-1';
+                toggleEl.disabled = true;
+                return;
+            }
+
+            const permission = Notification.permission;
+            if (permission === 'granted') {
+                statusEl.textContent = '已授权 ✓';
+                statusEl.className = 'text-sm text-green-600 mt-1';
+                toggleEl.checked = true;
+            } else if (permission === 'denied') {
+                statusEl.textContent = '已拒绝（请在浏览器设置中允许）';
+                statusEl.className = 'text-sm text-red-600 mt-1';
+                toggleEl.checked = false;
+            } else {
+                statusEl.textContent = '未授权（点击开关启用）';
+                statusEl.className = 'text-sm text-gray-600 mt-1';
+                toggleEl.checked = false;
+            }
+        }
+
+        // 更新任务状态
+        function updateTaskStatus() {
+            const overdueTasks = notificationService.getOverdueTasks();
+            const upcomingTasks = notificationService.getUpcomingTasks();
+
+            // 逾期任务
+            document.getElementById('overdueCount').textContent = overdueTasks.length;
+            const overdueEl = document.getElementById('overdueTasks');
+            if (overdueTasks.length === 0) {
+                overdueEl.textContent = '暂无逾期任务 🎉';
+            } else {
+                overdueEl.innerHTML = overdueTasks.slice(0, 3).map(task =>
+                    `<div class="py-1">• ${app.escapeHtml(task.title)}</div>`
+                ).join('');
+                if (overdueTasks.length > 3) {
+                    overdueEl.innerHTML += `<div class="py-1">...还有 ${overdueTasks.length - 3} 个</div>`;
+                }
+            }
+
+            // 即将到期
+            document.getElementById('upcomingCount').textContent = upcomingTasks.length;
+            const upcomingEl = document.getElementById('upcomingTasks');
+            if (upcomingTasks.length === 0) {
+                upcomingEl.textContent = '暂无即将到期任务 😊';
+            } else {
+                upcomingEl.innerHTML = upcomingTasks.slice(0, 3).map(task => {
+                    const deadline = new Date(task.deadline);
+                    const hours = Math.floor((deadline - new Date()) / 3600000);
+                    return `<div class="py-1">• ${app.escapeHtml(task.title)} (${hours}小时后)</div>`;
+                }).join('');
+                if (upcomingTasks.length > 3) {
+                    upcomingEl.innerHTML += `<div class="py-1">...还有 ${upcomingTasks.length - 3} 个</div>`;
+                }
+            }
+        }
+
+        // 切换通知权限
+        async function togglePermission() {
+            try {
+                await notificationService.requestPermission();
+                updatePermissionStatus();
+                showNotification('通知权限已启用', 'success');
+            } catch (error) {
+                showNotification(error.message, 'error');
+                updatePermissionStatus();
+            }
+        }
+
+        // 切换每日提醒
+        function toggleDailyReminder() {
+            const toggle = document.getElementById('dailyReminderToggle');
+            if (toggle.checked) {
+                notificationService.setupDailyReminder();
+                showNotification('每日提醒已启用', 'success');
+            } else {
+                if (notificationService.dailyReminderInterval) {
+                    clearInterval(notificationService.dailyReminderInterval);
+                }
+                showNotification('每日提醒已关闭', 'success');
+            }
+        }
+
+        // 设置提醒时间
+        function setReminderTime(time) {
+            notificationService.setDailyReminderTime(time);
+            showNotification(`提醒时间已设置为 ${time}`, 'success');
+        }
+
+        // 测试通知
+        function testNotification() {
+            notificationService.showNotification(
+                '📅 测试通知',
+                '这是一条测试通知，如果你看到这条消息，说明通知功能正常工作！',
+                {
+                    tag: 'test-' + Date.now(),
+                    requireInteraction: false
+                }
+            );
+            showNotification('测试通知已发送', 'success');
+        }
+
+        // 测试每日提醒
+        function testDailyReminder() {
+            notificationService.sendDailyReminder();
+            showNotification('每日提醒预览已发送', 'success');
+        }
+
+        // 清除提醒历史
+        function clearReminderHistory() {
+            if (confirm('确定要清除所有提醒历史记录吗？')) {
+                notificationService.clearReminderHistory();
+                showNotification('提醒历史已清除', 'success');
+            }
+        }
+
+        // 显示通知
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            const text = document.getElementById('notificationText');
+
+            notification.className = `fixed top-4 right-4 ${type === 'success' ? 'bg-green-500' : 'bg-red-500'} text-white px-6 py-3 rounded-lg shadow-lg transition-transform duration-300 z-50`;
+            text.textContent = message;
+
+            notification.style.transform = 'translateX(0)';
+
+            setTimeout(() => {
+                notification.style.transform = 'translateX(calc(100% + 2rem))';
+            }, 3000);
+        }
+
+        // 注册 Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/service-worker.js')
+                    .then((registration) => {
+                        console.log('Service Worker 注册成功:', registration.scope);
+                    })
+                    .catch((error) => {
+                        console.log('Service Worker 注册失败:', error);
+                    });
+            });
+        }
+
+        // 移动端导航高亮
+        document.addEventListener('DOMContentLoaded', () => {
+            const currentPath = window.location.pathname.split('/').pop() || 'index.html';
+            document.querySelectorAll('.nav-item').forEach(item => {
+                const href = item.getAttribute('href');
+                if (href && (href === currentPath || (currentPath === '' && href === 'index.html'))) {
+                    item.classList.add('active');
+                } else if (href && href !== 'javascript:void(0)') {
+                    item.classList.remove('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

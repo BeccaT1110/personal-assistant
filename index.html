@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="智能个人助理 - AI任务管理、云同步��实时提醒">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Rebecca">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Rebecca's Assistant">
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📅</text></svg>">
+
+    <title>Rebecca's Assistant - 智能任务管理</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+
+    <!-- iOS Splash Screen -->
+    <link rel="apple-touch-startup-image" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%23667eea' width='100' height='100'/><text y='.9em' font-size='80'>📅</text></svg>">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            /* 防止iOS橡皮筋效果 */
+            overscroll-behavior-y: none;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* 移动端优化 */
+        @media (max-width: 768px) {
+            body {
+                padding: 0;
+            }
+            .max-w-7xl {
+                padding: 0;
+            }
+
+            /* 底部导航栏 */
+            .mobile-nav {
+                display: flex !important;
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                z-index: 1000;
+                background: white;
+                border-top: 1px solid #e5e7eb;
+                box-shadow: 0 -4px 6px rgba(0, 0, 0, 0.1);
+                padding-bottom: env(safe-area-inset-bottom);
+            }
+
+            /* 隐藏顶部的一些元素在移动端 */
+            .mobile-hide {
+                display: none !important;
+            }
+
+            /* 移动端优化卡片间距 */
+            .glass-card {
+                margin: 0 0 16px 0;
+                border-radius: 0;
+            }
+        }
+
+        @media (min-width: 769px) {
+            .mobile-nav {
+                display: none !important;
+            }
+        }
+
+        /* 触摸优化 */
+        @media (hover: none) and (pointer: coarse) {
+            .task-card {
+                min-height: 44px; /* iOS触摸目标最小尺寸 */
+              }
+
+            button, a {
+                min-height: 44px;
+              }
+
+            input[type="text"],
+            input[type="password"],
+            textarea,
+            select {
+                font-size: 16px; /* 防止iOS缩放 */
+              }
+        }
+
+        /* 安全区域适配 */
+        @supports (padding: max(0px)) {
+            .mobile-nav {
+                padding-bottom: max(16px, env(safe-area-inset-bottom));
+            }
+
+            .glass-card {
+              padding-left: max(16px, env(safe-area-inset-left));
+              padding-right: max(16px, env(safe-area-inset-right));
+            }
+        }
+
+        /* 底部导航项样式 */
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 4px;
+            text-decoration: none;
+            color: #6b7280;
+            transition: all 0.2s ease;
+          }
+
+        .nav-item:active {
+            color: #667eea;
+            transform: scale(0.95);
+        }
+
+        .nav-item.active {
+            color: #667eea;
+        }
+
+        .nav-item i {
+            font-size: 20px;
+            margin-bottom: 2px;
+        }
+
+        .nav-item span {
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        /* 添加到主屏幕提示 */
+        .pwa-install-banner {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            z-index: 999;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            animation: slideUp 0.5s ease;
+            padding-bottom: max(12px, env(safe-area-inset-bottom));
+        }
+
+        .pwa-install-banner:active {
+            transform: translateX(-50%) scale(0.98);
+        }
+
+        @keyframes slideUp {
+            from {
+            transform: translateX(-50%) translateY(20px);
+            opacity: 0;
+            }
+          to {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+          }
+        }
+
+        .hide-banner {
+          display: none !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8">
+    <!-- 主应用内容（默认隐藏，需要密码解锁） -->
+    <div id="mainApp" style="display: none;">
+    <div class="max-w-7xl mx-auto">
+        <!-- 顶部导航 -->
+        <div class="glass-card rounded-3xl shadow-2xl overflow-hidden mb-8">
+            <div class="bg-gradient-to-r from-indigo-600 to-purple-600 px-8 py-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-2xl md:text-3xl font-bold text-white">Rebecca's Assistant</h1>
+                        <p class="text-indigo-200 text-sm mt-1" id="currentDate">加载中...</p>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <a href="settings.html" class="bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-lg text-sm font-medium transition">
+                            <i class="fa fa-cog mr-2"></i>设置
+                        </a>
+                        <button onclick="openTaskModal()" class="bg-white text-indigo-600 px-4 py-2 rounded-lg text-sm font-medium shadow-lg hover:shadow-xl transition">
+                            <i class="fa fa-plus mr-2"></i>新建任务
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 统计卡片 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <div class="glass-card rounded-xl p-5 text-center">
+                <div class="text-3xl font-bold text-indigo-600" id="statTotal">0</div>
+                <div class="text-gray-600 text-sm mt-1">今日任务</div>
+            </div>
+            <div class="glass-card rounded-xl p-5 text-center">
+                <div class="text-3xl font-bold text-green-600" id="statCompleted">0</div>
+                <div class="text-gray-600 text-sm mt-1">已完成</div>
+            </div>
+            <div class="glass-card rounded-xl p-5 text-center">
+                <div class="text-3xl font-bold text-orange-600" id="statPending">0</div>
+                <div class="text-gray-600 text-sm mt-1">待处理</div>
+            </div>
+            <div class="glass-card rounded-xl p-5 text-center">
+                <div class="text-3xl font-bold text-purple-600" id="statProgress">0%</div>
+                <div class="text-gray-600 text-sm mt-1">完成率</div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- 主要内容区 -->
+            <div class="lg:col-span-2">
+                <!-- 快速添加 -->
+                <div class="glass-card rounded-xl p-5 mb-6">
+                    <div class="flex items-center gap-4">
+                        <div class="flex-1 relative">
+                            <input type="text" id="quickAddInput" placeholder="添加新任务，按回车快速添加..." class="w-full px-6 py-4 bg-gray-50 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <div class="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-2">
+                                <select id="quickAddCategory" class="text-sm bg-white border border-gray-200 rounded-lg px-3 py-1 focus:outline-none">
+                                    <option value="work">工作</option>
+                                    <option value="life">生活</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button onclick="quickAddTask()" class="btn-primary text-white px-6 py-4 rounded-xl font-medium">
+                            <i class="fa fa-plus mr-2"></i>添加
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 今日任务 -->
+                <div class="glass-card rounded-xl p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-xl font-bold text-gray-900">
+                            <i class="fa fa-sunrise text-yellow-500 mr-2"></i>今日任务
+                        </h2>
+                        <div class="flex items-center gap-2">
+                            <div class="w-32 h-2 bg-gray-200 rounded-full overflow-hidden">
+                                <div id="progressBar" class="h-full bg-gradient-to-r from-indigo-600 to-purple-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                            <span id="progressText" class="text-sm text-gray-600">0%</span>
+                        </div>
+                    </div>
+
+                    <div id="taskList" class="space-y-3">
+                        <!-- 任务将通过JS动态加载 -->
+                        <div class="text-center text-gray-400 py-12">
+                            <i class="fa fa-inbox text-6xl mb-4"></i>
+                            <p>暂无任务，开始添加你的第一个任务吧！</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 侧边栏 -->
+            <div class="space-y-6">
+                <!-- AI 助手 -->
+                <div class="glass-card rounded-xl p-6">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center">
+                            <i class="fa fa-robot text-white text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-gray-900">AI 助手</h3>
+                            <p class="text-gray-500 text-sm">智能分析</p>
+                        </div>
+                    </div>
+                    <div class="bg-gray-50 rounded-xl p-4 mb-4">
+                        <p class="text-gray-700 text-sm" id="aiSuggestion">
+                            开始添加任务，我会帮你分析和优化时间安排。
+                        </p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="aiDecompose()" class="bg-gradient-to-r from-purple-500 to-pink-500 text-white py-2 rounded-lg font-medium hover:opacity-90 transition text-sm">
+                            <i class="fa fa-magic mr-1"></i>任务拆解
+                        </button>
+                        <button onclick="generateDailyReport()" class="bg-indigo-500 text-white py-2 rounded-lg font-medium hover:bg-indigo-600 transition text-sm">
+                            <i class="fa fa-file-text mr-1"></i>日报
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 分类统计 -->
+                <div class="glass-card rounded-xl p-6">
+                    <h3 class="font-bold text-gray-900 mb-4">
+                        <i class="fa fa-chart-pie text-indigo-500 mr-2"></i>分类统计
+                    </h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <i class="fa fa-briefcase text-blue-500"></i>
+                                <span class="text-gray-700">工作</span>
+                            </div>
+                            <span id="workCount" class="font-bold text-blue-600">0</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <i class="fa fa-heart text-pink-500"></i>
+                                <span class="text-gray-700">生活</span>
+                            </div>
+                            <span id="lifeCount" class="font-bold text-pink-600">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 数据管理 -->
+                <div class="glass-card rounded-xl p-6">
+                    <h3 class="font-bold text-gray-900 mb-4">
+                        <i class="fa fa-database text-purple-500 mr-2"></i>数据管理
+                    </h3>
+                    <div class="space-y-3">
+                        <a href="cloud-sync.html" class="flex items-center justify-between p-3 bg-gradient-to-r from-blue-50 to-cyan-50 rounded-lg hover:from-blue-100 hover:to-cyan-100 transition border-2 border-blue-200">
+                            <span class="text-blue-700 font-medium"><i class="fa fa-cloud-upload mr-2"></i>云同步</span>
+                            <i class="fa fa-chevron-right text-blue-400"></i>
+                        </a>
+                        <a href="calendar.html" class="flex items-center justify-between p-3 bg-gradient-to-r from-indigo-50 to-purple-50 rounded-lg hover:from-indigo-100 hover:to-purple-100 transition border-2 border-indigo-200">
+                            <span class="text-indigo-700 font-medium"><i class="fa fa-calendar-week mr-2"></i>周视图</span>
+                            <i class="fa fa-chevron-right text-indigo-400"></i>
+                        </a>
+                        <a href="ai-reports.html" class="flex items-center justify-between p-3 bg-gradient-to-r from-purple-50 to-pink-50 rounded-lg hover:from-purple-100 hover:to-pink-100 transition border-2 border-purple-200">
+                            <span class="text-purple-700 font-medium"><i class="fa fa-robot mr-2"></i>AI 报告</span>
+                            <i class="fa fa-chevron-right text-purple-400"></i>
+                        </a>
+                        <a href="reminders.html" class="flex items-center justify-between p-3 bg-gradient-to-r from-orange-50 to-red-50 rounded-lg hover:from-orange-100 hover:to-red-100 transition border-2 border-orange-200">
+                            <span class="text-orange-700 font-medium"><i class="fa fa-bell mr-2"></i>提醒设置</span>
+                            <i class="fa fa-chevron-right text-orange-400"></i>
+                        </a>
+                        <a href="settings.html" class="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
+                            <span class="text-gray-700"><i class="fa fa-cog mr-2"></i>设置</span>
+                            <i class="fa fa-chevron-right text-gray-400"></i>
+                        </a>
+                        <button onclick="quickExport()" class="w-full flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
+                            <span class="text-gray-700"><i class="fa fa-download mr-2"></i>导出数据</span>
+                            <i class="fa fa-chevron-right text-gray-400"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+    <!-- 结束 mainApp -->
+
+    <!-- 移动端底部导航 -->
+    <nav class="mobile-nav">
+        <a href="index.html" class="nav-item active">
+            <i class="fa fa-home"></i>
+            <span>主页</span>
+        </a>
+        <a href="calendar.html" class="nav-item">
+            <i class="fa fa-calendar"></i>
+            <span>日历</span>
+        </a>
+        <a href="javascript:void(0)" onclick="openTaskModal()" class="nav-item">
+            <i class="fa fa-plus-circle"></i>
+            <span>新建</span>
+        </a>
+        <a href="ai-reports.html" class="nav-item">
+            <i class="fa fa-robot"></i>
+            <span>AI</span>
+        </a>
+        <a href="settings.html" class="nav-item">
+            <i class="fa fa-cog"></i>
+            <span>设置</span>
+        </a>
+    </nav>
+
+    <!-- PWA 安装提示横幅 -->
+    <div id="pwaInstallBanner" class="pwa-install-banner hide-banner">
+        <i class="fa fa-download mr-2"></i>
+        <span>安装应用到主屏幕</span>
+    </div>
+
+    <!-- 新建任务弹窗 -->
+    <div id="taskModal" class="modal">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg mx-4 overflow-hidden">
+            <div class="bg-gradient-to-r from-indigo-600 to-purple-600 px-6 py-4">
+                <h3 class="text-xl font-bold text-white">新建任务</h3>
+            </div>
+            <form id="taskForm" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">任务标题 *</label>
+                    <input type="text" id="taskTitle" required class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="输入任务标题">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">任务描述</label>
+                    <textarea id="taskDesc" rows="3" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="添加详细描述（可选）"></textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">分类</label>
+                        <select id="taskCategory" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="work">工作</option>
+                            <option value="life">生活</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">优先级</label>
+                        <select id="taskPriority" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="low">低</option>
+                            <option value="medium">中</option>
+                            <option value="high">高</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">截止时间</label>
+                    <input type="datetime-local" id="taskDeadline" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div class="flex gap-3 pt-4">
+                    <button type="button" onclick="closeTaskModal()" class="flex-1 px-6 py-3 border border-gray-200 rounded-xl font-medium text-gray-700 hover:bg-gray-50 transition">
+                        取消
+                    </button>
+                    <button type="submit" class="flex-1 btn-primary text-white px-6 py-3 rounded-xl font-medium">
+                        创建任务
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/password-lock.js"></script>
+    <script src="js/data-manager.js"></script>
+    <script src="js/ai-service.js"></script>
+    <script src="js/notification-service.js"></script>
+    <script src="js/cloud-sync.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        // PWA 安装提示
+        let deferredPrompt;
+        const installBanner = document.getElementById('pwaInstallBanner');
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            // 阻止默认安装提示
+            e.preventDefault();
+            // 保存事件以便后续使用
+            deferredPrompt = e;
+            // ��示安装横幅
+            installBanner.classList.remove('hide-banner');
+        });
+
+        installBanner.addEventListener('click', async () => {
+            if (!deferredPrompt) return;
+
+            // 显示安装提示
+            deferredPrompt.prompt();
+            // 等待用户响应
+            const { outcome } = await deferredPrompt.userChoice;
+            console.log(`用户${outcome === 'accepted' ? '接受' : '拒绝'}了安装提示`);
+
+            // 隐藏横幅
+            installBanner.classList.add('hide-banner');
+            deferredPrompt = null;
+        });
+
+        // 监听应用安装成功
+        window.addEventListener('appinstalled', () => {
+            installBanner.classList.add('hide-banner');
+            console.log('PWA 已安装');
+        });
+
+        // 注册 Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/service-worker.js')
+                    .then((registration) => {
+                        console.log('Service Worker 注册成功:', registration.scope);
+
+                        // 监听更新
+                        registration.addEventListener('updatefound', () => {
+                            const newWorker = registration.installing;
+                            newWorker.addEventListener('statechange', () => {
+                                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                    // 有新版本可用
+                                    if (confirm('发现新版本，是否立即更新？')) {
+                                        newWorker.postMessage({ type: 'SKIP_WAITING' });
+                                        window.location.reload();
+                                    }
+                                }
+                            });
+                        });
+                    })
+                    .catch((error) => {
+                        console.log('Service Worker 注册失败:', error);
+                    });
+            });
+        }
+
+        // 移动端导航高亮
+        document.addEventListener('DOMContentLoaded', () => {
+            // 初始化密码锁
+            initPasswordLock();
+
+            const currentPath = window.location.pathname.split('/').pop() || 'index.html';
+            document.querySelectorAll('.nav-item').forEach(item => {
+                const href = item.getAttribute('href');
+                if (href && (href === currentPath || (currentPath === '' && href === 'index.html'))) {
+                    item.classList.add('active');
+                } else if (href && href !== 'javascript:void(0)') {
+                    item.classList.remove('active');
+                }
+            });
+        });
+    </script>
+    <script>
+        // 快速导出函数
+        function quickExport() {
+            if (typeof dataManager !== 'undefined') {
+                dataManager.exportData();
+            } else {
+                alert('数据管理器加载中，请稍后再试...');
+            }
+        }
+
+        // 生成日报
+        async function generateDailyReport() {
+            if (!window.aiService || !window.aiService.isConfigured()) {
+                alert('请先在设置中配置 Claude API 密钥\n\n获取密钥：https://console.anthropic.com/');
+                return;
+            }
+
+            if (!app || app.tasks.length === 0) {
+                alert('暂无任务数据，无法生成日报');
+                return;
+            }
+
+            try {
+                // 显示加载提示
+                const loadingDiv = document.createElement('div');
+                loadingDiv.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+                loadingDiv.innerHTML = `
+                    <div class="bg-white rounded-2xl p-8 text-center">
+                        <div class="animate-spin w-12 h-12 border-4 border-purple-500 border-t-transparent rounded-full mx-auto mb-4"></div>
+                        <p class="text-gray-700">AI 正在生成日报...</p>
+                    </div>
+                `;
+                document.body.appendChild(loadingDiv);
+
+                const result = await window.aiService.generateDailyReport(app.tasks);
+                document.body.removeChild(loadingDiv);
+
+                // 显示日报
+                alert(`📅 ${result.date} 日报\n\n${result.summary}`);
+            } catch (error) {
+                alert('生成日报失败：' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>

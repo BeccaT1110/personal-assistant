@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="Rebecca's Assistant - 云同步设置">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Rebecca">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Rebecca's Assistant">
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📅</text></svg>">
+
+    <title>云同步设置 - Rebecca's Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+        .code-block {
+            background: #1e293b;
+            color: #e2e8f0;
+            border-radius: 8px;
+            padding: 16px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+        }
+        .step-number {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+        }
+
+        /* 移动端优化 */
+        @media (max-width: 768px) {
+            body {
+                padding: 0;
+                overscroll-behavior-y: none;
+                -webkit-overflow-scrolling: touch;
+            }
+            .max-w-4xl {
+                padding: 0;
+            }
+            .mobile-nav {
+                display: flex !important;
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                z-index: 1000;
+                background: white;
+                border-top: 1px solid #e5e7eb;
+                box-shadow: 0 -4px 6px rgba(0, 0, 0, 0.1);
+                padding-bottom: env(safe-area-inset-bottom);
+            }
+            .mobile-hide {
+                display: none !important;
+            }
+            .glass-card {
+                margin: 0 0 16px 0;
+                border-radius: 0;
+            }
+        }
+
+        @media (min-width: 769px) {
+            .mobile-nav {
+                display: none !important;
+            }
+        }
+
+        /* 触摸优化 */
+        @media (hover: none) and (pointer: coarse) {
+            button, a, textarea {
+                min-height: 44px;
+            }
+            input[type="text"],
+            input[type="password"],
+            textarea,
+            select {
+                font-size: 16px;
+            }
+        }
+
+        /* 安全区域适配 */
+        @supports (padding: max(0px)) {
+            .mobile-nav {
+                padding-bottom: max(16px, env(safe-area-inset-bottom));
+            }
+            .glass-card {
+                padding-left: max(16px, env(safe-area-inset-left));
+                padding-right: max(16px, env(safe-area-inset-right));
+            }
+        }
+
+        /* 底部导航项样式 */
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 4px;
+            text-decoration: none;
+            color: #6b7280;
+            transition: all 0.2s ease;
+        }
+
+        .nav-item:active {
+            color: #667eea;
+            transform: scale(0.95);
+        }
+
+        .nav-item.active {
+            color: #667eea;
+        }
+
+        .nav-item i {
+            font-size: 20px;
+            margin-bottom: 2px;
+        }
+
+        .nav-item span {
+            font-size: 11px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div class="max-w-4xl mx-auto">
+        <!-- 顶部导航 -->
+        <div class="glass-card rounded-2xl p-6 mb-6">
+            <div class="flex items-center gap-4">
+                <a href="index.html" class="text-gray-600 hover:text-gray-900 transition">
+                    <i class="fa fa-arrow-left text-xl"></i>
+                </a>
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-900">云同步设置</h1>
+                    <p class="text-gray-600 text-sm">配置云端实时同步功能</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 配置状态 -->
+        <div class="glass-card rounded-2xl p-6 mb-6">
+            <h2 class="text-lg font-bold text-gray-900 mb-4">
+                <i class="fa fa-cloud text-blue-500 mr-2"></i>同步状态
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                <div class="p-4 bg-gray-50 rounded-xl">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm text-gray-600">配置状态</span>
+                        <span id="configStatus" class="px-3 py-1 bg-gray-200 text-gray-700 rounded-full text-xs font-medium">未配置</span>
+                    </div>
+                    <div class="text-xs text-gray-500" id="configDetail">请先配置 Supabase</div>
+                </div>
+                <div class="p-4 bg-gray-50 rounded-xl">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm text-gray-600">网络状态</span>
+                        <span id="networkStatus" class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">在线</span>
+                    </div>
+                    <div class="text-xs text-gray-500" id="networkDetail">连接正常</div>
+                </div>
+                <div class="p-4 bg-gray-50 rounded-xl">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm text-gray-600">同步状态</span>
+                        <span id="syncStatus" class="px-3 py-1 bg-gray-200 text-gray-700 rounded-full text-xs font-medium">未启用</span>
+                    </div>
+                    <div class="text-xs text-gray-500" id="syncDetail">等待配置</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 配置 Supabase -->
+        <div class="glass-card rounded-2xl p-6 mb-6">
+            <h2 class="text-lg font-bold text-gray-900 mb-4">
+                <i class="fa fa-cog text-purple-500 mr-2"></i>配置 Supabase
+            </h2>
+
+            <div class="space-y-4">
+                <!-- 项目 URL -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Project URL</label>
+                    <input type="text" id="supabaseUrl" placeholder="https://xxx.supabase.co" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500">
+                    <p class="text-xs text-gray-500 mt-1">在 Supabase 项目的 Settings → API 中找到</p>
+                </div>
+
+                <!-- API Key -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">API Key (public)</label>
+                    <input type="password" id="supabaseKey" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500">
+                    <p class="text-xs text-gray-500 mt-1">使用 public anon key，不要使用 service_role key</p>
+                </div>
+
+                <!-- 按钮 -->
+                <div class="flex gap-3">
+                    <button onclick="saveConfig()" class="flex-1 btn-primary text-white py-3 rounded-xl font-medium">
+                        <i class="fa fa-save mr-2"></i>保存配置
+                    </button>
+                    <button onclick="testConnection()" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 py-3 rounded-xl font-medium transition">
+                        <i class="fa fa-plug mr-2"></i>测试连接
+                    </button>
+                </div>
+
+                <button onclick="clearConfig()" class="w-full p-3 bg-red-50 hover:bg-red-100 rounded-xl text-red-700 font-medium transition">
+                    <i class="fa fa-trash mr-2"></i>清除配置
+                </button>
+            </div>
+        </div>
+
+        <!-- 同步操作 -->
+        <div class="glass-card rounded-2xl p-6 mb-6">
+            <h2 class="text-lg font-bold text-gray-900 mb-4">
+                <i class="fa fa-refresh text-green-500 mr-2"></i>同步操作
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <button onclick="manualSync()" class="p-6 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl hover:from-blue-100 hover:to-indigo-100 transition text-left">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="w-12 h-12 bg-blue-500 rounded-xl flex items-center justify-center">
+                            <i class="fa fa-cloud-upload text-white text-xl"></i>
+                        </div>
+                        <div>
+                            <div class="font-bold text-gray-900">立即同步</div>
+                            <div class="text-xs text-gray-600">手动触发全量同步</div>
+                        </div>
+                    </div>
+                </button>
+                <button onclick="viewSyncLog()" class="p-6 bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl hover:from-purple-100 hover:to-pink-100 transition text-left">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="w-12 h-12 bg-purple-500 rounded-xl flex items-center justify-center">
+                            <i class="fa fa-history text-white text-xl"></i>
+                        </div>
+                        <div>
+                            <div class="font-bold text-gray-900">同步日志</div>
+                            <div class="text-xs text-gray-600">查看同步历史</div>
+                        </div>
+                    </div>
+                </button>
+            </div>
+        </div>
+
+        <!-- 设置指南 -->
+        <div class="glass-card rounded-2xl p-6">
+            <h2 class="text-lg font-bold text-gray-900 mb-4">
+                <i class="fa fa-book text-yellow-500 mr-2"></i>如何配置 Supabase
+            </h2>
+
+            <div class="space-y-6">
+                <!-- 步骤1 -->
+                <div>
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="step-number bg-blue-500">1</div>
+                        <h3 class="font-bold text-gray-900">创��� Supabase 项目</h3>
+                    </div>
+                    <div class="ml-11 space-y-2 text-sm text-gray-700">
+                        <p>1. 访问 <a href="https://supabase.com" target="_blank" class="text-purple-600 hover:underline font-medium">supabase.com</a></p>
+                        <p>2. 使用 GitHub 账号登录（推荐）</p>
+                        <p>3. 点击 "New Project" 创建新项目</p>
+                        <p>4. 填写项目信息：</p>
+                        <div class="code-block mt-2">
+                            Name: Rebecca's Assistant<br>
+                            Database Password: [设置一个强密码]<br>
+                            Region: Southeast Asia (Singapore) 选择离你最近的区域
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 步骤2 -->
+                <div>
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="step-number bg-purple-500">2</div>
+                        <h3 class="font-bold text-gray-900">创建数据表</h3>
+                    </div>
+                    <div class="ml-11 space-y-2 text-sm text-gray-700">
+                        <p>1. 等待项目创建完成（约2分钟）</p>
+                        <p>2. 进入项目，点击左侧 "Table Editor"</p>
+                        <p>3. 点击 "New table" 创建数据表：</p>
+                        <div class="code-block mt-2">
+                            Name: tasks<br>
+                            Description: 任务表<br>
+                            Add Column: id (类型: uuid, 默认值: gen_random_uuid())<br>
+                            Add Column: user_id (类型: text)<br>
+                            Add Column: title (类型: text)<br>
+                            Add Column: description (类型: text)<br>
+                            Add Column: category (类型: text)<br>
+                            Add Column: priority (类型: text)<br>
+                            Add Column: status (类型: text)<br>
+                            Add Column: deadline (类型: timestamp)<br>
+                            Add Column: created_at (类型: timestamp, 默认值: now())<br>
+                            Add Column: updated_at (类型: timestamp)<br>
+                            Add Column: synced_at (类型: timestamp)
+                        </div>
+                        <p>4. 点击 "Save" 保存数据表</p>
+                    </div>
+                </div>
+
+                <!-- 步骤3 -->
+                <div>
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="step-number bg-green-500">3</div>
+                        <h3 class="font-bold text-gray-900">获取 API 凭证</h3>
+                    </div>
+                    <div class="ml-11 space-y-2 text-sm text-gray-700">
+                        <p>1. 点击左侧 "Settings" → "API"</p>
+                        <p>2. 找到 "Project API keys" 部分</p>
+                        <p>3. 复制以下信息：</p>
+                        <div class="code-block mt-2">
+                            <span class="text-yellow-400">Project URL:</span> https://xxx.supabase.co<br>
+                            <span class="text-green-400">anon public:</span> eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+                        </div>
+                        <p class="text-orange-600 font-medium mt-2">⚠️ 重要：只使用 anon public key，不要使用 service_role key！</p>
+                    </div>
+                </div>
+
+                <!-- 步骤4 -->
+                <div>
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="step-number bg-orange-500">4</div>
+                        <h3 class="font-bold text-gray-900">启用实时同步</h3>
+                    </div>
+                    <div class="ml-11 space-y-2 text-sm text-gray-700">
+                        <p>1. 点击左侧 "Database" → "Replication"</p>
+                        <p>2. 找到 "tasks" 表，点击 "Enable replication"</p>
+                        <p>3. 确保选中了 "INSERT", "UPDATE", "DELETE" 操作</p>
+                        <p>4. 点击 "Save" 保存设置</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 移动端底部导航 -->
+    <nav class="mobile-nav">
+        <a href="index.html" class="nav-item">
+            <i class="fa fa-home"></i>
+            <span>主页</span>
+        </a>
+        <a href="calendar.html" class="nav-item">
+            <i class="fa fa-calendar"></i>
+            <span>日历</span>
+        </a>
+        <a href="javascript:void(0)" onclick="window.location.href='index.html?action=new'" class="nav-item">
+            <i class="fa fa-plus-circle"></i>
+            <span>新建</span>
+        </a>
+        <a href="ai-reports.html" class="nav-item">
+            <i class="fa fa-robot"></i>
+            <span>AI</span>
+        </a>
+        <a href="cloud-sync.html" class="nav-item active">
+            <i class="fa fa-cloud"></i>
+            <span>同步</span>
+        </a>
+    </nav>
+
+    <!-- 通知弹窗 -->
+    <div id="notification" class="fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg transform translate-x-full transition-transform duration-300 z-50">
+        <span id="notificationText"></span>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script src="js/cloud-sync.js"></script>
+    <script>
+        let app;
+        let cloudSync;
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            app = new PersonalAssistant();
+            cloudSync = new CloudSyncService(app);
+            updateUI();
+        });
+
+        // 更新UI
+        function updateUI() {
+            updateConfigStatus();
+            updateNetworkStatus();
+            updateSyncStatus();
+        }
+
+        // 更新配置状态
+        function updateConfigStatus() {
+            const statusEl = document.getElementById('configStatus');
+            const detailEl = document.getElementById('configDetail');
+
+            if (cloudSync.isConfigured()) {
+                statusEl.textContent = '已配置';
+                statusEl.className = 'px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium';
+                detailEl.textContent = 'Supabase 已配置';
+            } else {
+                statusEl.textContent = '未配置';
+                statusEl.className = 'px-3 py-1 bg-gray-200 text-gray-700 rounded-full text-xs font-medium';
+                detailEl.textContent = '请先配置 Supabase';
+            }
+        }
+
+        // 更新网络状态
+        function updateNetworkStatus() {
+            const statusEl = document.getElementById('networkStatus');
+            const detailEl = document.getElementById('networkDetail');
+
+            if (navigator.onLine) {
+                statusEl.textContent = '在线';
+                statusEl.className = 'px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium';
+                detailEl.textContent = '连接正常';
+            } else {
+                statusEl.textContent = '离线';
+                statusEl.className = 'px-3 py-1 bg-red-100 text-red-700 rounded-full text-xs font-medium';
+                detailEl.textContent = '网络未连接';
+            }
+        }
+
+        // 更新同步状态
+        function updateSyncStatus() {
+            const statusEl = document.getElementById('syncStatus');
+            const detailEl = document.getElementById('syncDetail');
+            const syncStatus = cloudSync.getSyncStatus();
+
+            if (!syncStatus.configured) {
+                statusEl.textContent = '未启用';
+                statusEl.className = 'px-3 py-1 bg-gray-200 text-gray-700 rounded-full text-xs font-medium';
+                detailEl.textContent = '等待配置';
+            } else if (!syncStatus.online) {
+                statusEl.textContent = '离线模式';
+                statusEl.className = 'px-3 py-1 bg-orange-100 text-orange-700 rounded-full text-xs font-medium';
+                detailEl.textContent = '网络未连接，使用本地数据';
+            } else if (syncStatus.enabled) {
+                statusEl.textContent = '已启用';
+                statusEl.className = 'px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium';
+                detailEl.textContent = syncStatus.lastSync ? `上次同步: ${new Date(syncStatus.lastSync).toLocaleTimeString()}` : '实时同步中';
+            } else {
+                statusEl.textContent = '已配置';
+                statusEl.className = 'px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-medium';
+                detailEl.textContent = '点击"立即同步"开始';
+            }
+        }
+
+        // 保存配置
+        function saveConfig() {
+            const url = document.getElementById('supabaseUrl').value.trim();
+            const key = document.getElementById('supabaseKey').value.trim();
+
+            if (!url || !key) {
+                showNotification('请填写完整的配置信息', 'error');
+                return;
+            }
+
+            if (!url.startsWith('https://') || !url.includes('.supabase.co')) {
+                showNotification('Project URL 格式不正确', 'error');
+                return;
+            }
+
+            if (!key.startsWith('eyJ')) {
+                showNotification('API Key 格式不正确', 'error');
+                return;
+            }
+
+            cloudSync.configure(url, key);
+            showNotification('配置已保存', 'success');
+            updateUI();
+        }
+
+        // 测试连接
+        async function testConnection() {
+            if (!cloudSync.isConfigured()) {
+                showNotification('请先保存配置', 'error');
+                return;
+            }
+
+            try {
+                showNotification('正在测试连接...', 'info');
+                // 实际测试会在重新初始化时进行
+                await cloudSync.init();
+                showNotification('连接测试成功', 'success');
+                updateUI();
+            } catch (error) {
+                showNotification('连接测试失败: ' + error.message, 'error');
+            }
+        }
+
+        // 清除配置
+        function clearConfig() {
+            if (confirm('确定要清除云同步配置吗？数据将保留在本地。')) {
+                cloudSync.clearConfig();
+                document.getElementById('supabaseUrl').value = '';
+                document.getElementById('supabaseKey').value = '';
+                showNotification('配置已清除', 'success');
+                updateUI();
+            }
+        }
+
+        // 手动同步
+        async function manualSync() {
+            if (!cloudSync.isConfigured()) {
+                showNotification('请先配置云同步', 'error');
+                return;
+            }
+
+            try {
+                const result = await cloudSync.fullSync();
+                showNotification(`同步完成：新增 ${result.newTasks} 个，更新 ${result.updatedTasks} 个`, 'success');
+                updateUI();
+            } catch (error) {
+                showNotification('同步失败: ' + error.message, 'error');
+            }
+        }
+
+        // 查看同步日志
+        function viewSyncLog() {
+            alert('同步日志功能开发中...\n\n当前可以查看：\n- 浏览器控制台 (F12)\n- Supabase Dashboard 的 Logs 页面');
+        }
+
+        // 显示通知
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            const text = document.getElementById('notificationText');
+
+            notification.className = `fixed top-4 right-4 ${type === 'success' ? 'bg-green-500' : type === 'error' ? 'bg-red-500' : 'bg-blue-500'} text-white px-6 py-3 rounded-lg shadow-lg transition-transform duration-300 z-50`;
+            text.textContent = message;
+
+            notification.style.transform = 'translateX(0)';
+
+            setTimeout(() => {
+                notification.style.transform = 'translateX(calc(100% + 2rem))';
+            }, 3000);
+        }
+
+        // 监听网络状态变化
+        window.addEventListener('online', updateNetworkStatus);
+        window.addEventListener('offline', updateNetworkStatus);
+
+        // 注册 Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/service-worker.js')
+                    .then((registration) => {
+                        console.log('Service Worker 注册成功:', registration.scope);
+                    })
+                    .catch((error) => {
+                        console.log('Service Worker 注册失败:', error);
+                    });
+            });
+        }
+
+        // 移动端导航高亮
+        document.addEventListener('DOMContentLoaded', () => {
+            const currentPath = window.location.pathname.split('/').pop() || 'index.html';
+            document.querySelectorAll('.nav-item').forEach(item => {
+                const href = item.getAttribute('href');
+                if (href && (href === currentPath || (currentPath === '' && href === 'index.html'))) {
+                    item.classList.add('active');
+                } else if (href && href !== 'javascript:void(0)') {
+                    item.classList.remove('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

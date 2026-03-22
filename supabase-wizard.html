@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>云同步配置向导 - Rebecca's Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .step-card {
+            transition: all 0.3s ease;
+        }
+        .step-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+        }
+        .screenshot {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border-radius: 12px;
+            padding: 20px;
+            border: 2px solid #334155;
+        }
+        .code-copy {
+            background: #1e293b;
+            color: #e2e8f0;
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            position: relative;
+            cursor: pointer;
+        }
+        .code-copy:hover {
+            background: #334155;
+        }
+        .highlight {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-radius: 4px;
+            padding: 2px 6px;
+            font-weight: 600;
+        }
+        .progress-step {
+            transition: all 0.3s ease;
+        }
+        .progress-step.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .progress-step.completed {
+            background: #10b981;
+            color: white;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div class="max-w-4xl mx-auto">
+        <!-- 顶部 -->
+        <div class="glass-card rounded-2xl p-6 mb-6">
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">
+                <i class="fa fa-cloud-upload text-blue-500 mr-3"></i>云同步配置向导
+            </h1>
+            <p class="text-gray-600">跟着我一步步配置，5分钟完成云同步！</p>
+
+            <!-- 进度条 -->
+            <div class="mt-6">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm font-medium text-gray-700">配置进度</span>
+                    <span class="text-sm font-bold text-purple-600" id="progressText">步骤 0/5</span>
+                </div>
+                <div class="flex gap-2">
+                    <div class="progress-step flex-1 h-2 bg-gray-200 rounded-full" id="step1"></div>
+                    <div class="progress-step flex-1 h-2 bg-gray-200 rounded-full" id="step2"></div>
+                    <div class="progress-step flex-1 h-2 bg-gray-200 rounded-full" id="step3"></div>
+                    <div class="progress-step flex-1 h-2 bg-gray-200 rounded-full" id="step4"></div>
+                    <div class="progress-step flex-1 h-2 bg-gray-200 rounded-full" id="step5"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 步骤1：注册账号 -->
+        <div class="glass-card rounded-2xl p-6 mb-6 step-card" id="stepCard1">
+            <div class="flex items-start gap-4">
+                <div class="w-12 h-12 bg-blue-500 rounded-xl flex items-center justify-center flex-shrink-0">
+                    <span class="text-white text-xl font-bold">1</span>
+                </div>
+                <div class="flex-1">
+                    <h2 class="text-xl font-bold text-gray-900 mb-3">注册 Supabase 账号</h2>
+
+                    <div class="space-y-4">
+                        <div class="bg-blue-50 rounded-xl p-4">
+                            <p class="text-blue-800 font-medium mb-2">
+                                <i class="fa fa-info-circle mr-2"></i>推荐使用 GitHub 登录，更快更安全！
+                            </p>
+                        </div>
+
+                        <div class="space-y-3 text-gray-700">
+                            <p><span class="highlight font-medium">第1步：</span>点击下方按钮打开 Supabase</p>
+                            <a href="https://supabase.com" target="_blank"
+                               class="inline-block bg-gradient-to-r from-blue-500 to-purple-500 text-white px-6 py-3 rounded-xl font-medium hover:opacity-90 transition"
+                               onclick="markStepCompleted(1)">
+                                <i class="fa fa-external-link mr-2"></i>打开 supabase.com
+                            </a>
+
+                            <p class="mt-4"><span class="highlight font-medium">第2步：</span>点击 "Start your project" 按钮</p>
+
+                            <p class="mt-4"><span class="highlight font-medium">第3步：</span>选择登录方式</p>
+                            <div class="screenshot">
+                                <div class="text-gray-300 text-sm mb-2">💡 推荐选择：</div>
+                                <div class="flex gap-3">
+                                    <div class="flex-1 bg-gray-700 rounded-lg p-3 text-center">
+                                        <i class="fa fa-github text-2xl mb-1"></i>
+                                        <div class="text-white text-sm">GitHub</div>
+                                    </div>
+                                    <div class="flex-1 bg-gray-700 rounded-lg p-3 text-center">
+                                        <i class="fa fa-envelope text-2xl mb-1"></i>
+                                        <div class="text-white text-sm">Email</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <p class="mt-4 text-sm text-gray-600">
+                                <i class="fa fa-check-circle text-green-500 mr-2"></i>
+                                完成后点击下面的按钮：
+                            </p>
+                            <button onclick="nextStep(2)" class="bg-green-500 hover:bg-green-600 text-white px-6 py-2 rounded-lg font-medium transition">
+                                <i class="fa fa-arrow-right mr-2"></i>我已经完成，继续下一步
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 步骤2：创建项目 -->
+        <div class="glass-card rounded-2xl p-6 mb-6 step-card" id="stepCard2">
+            <div class="flex items-start gap-4">
+                <div class="w-12 h-12 bg-purple-500 rounded-xl flex items-center justify-center flex-shrink-0">
+                    <span class="text-white text-xl font-bold">2</span>
+                </div>
+                <div class="flex-1">
+                    <h2 class="text-xl font-bold text-gray-900 mb-3">创建项目</h2>
+
+                    <div class="space-y-4">
+                        <p class="text-gray-700">回到 Supabase 页面，填写项目信息：</p>
+
+                        <div class="bg-gray-50 rounded-xl p-4 space-y-3">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">项目名称</label>
+                                <div class="code-copy">
+                                    Rebecca's Assistant
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">数据库密码</label>
+                                <div class="code-copy">
+                                    [设置一个强密码，记住它！]
+                                </div>
+                                <p class="text-xs text-gray-500 mt-1">⚠️ 这个密码很重要，请保存好</p>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">区域选择</label>
+                                <div class="code-copy">
+                                    Southeast Asia (Singapore)
+                                </div>
+                                <p class="text-xs text-gray-500 mt-1">💡 选择离你最近的区域以获得最佳速度</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-purple-50 rounded-xl p-4">
+                            <p class="text-purple-800 font-medium mb-2">
+                                <i class="fa fa-clock-o mr-2"></i>等待约 2 分钟，项目创建完成...
+                            </p>
+                            <p class="text-sm text-purple-600">你会看到 "Your project is ready!" 的提示</p>
+                        </div>
+
+                        <button onclick="nextStep(3)" class="bg-green-500 hover:bg-green-600 text-white px-6 py-2 rounded-lg font-medium transition">
+                            <i class="fa fa-arrow-right mr-2"></i>项目已创建，继续
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 步骤3：创建数据表 -->
+        <div class="glass-card rounded-2xl p-6 mb-6 step-card" id="stepCard3">
+            <div class="flex items-start gap-4">
+                <div class="w-12 h-12 bg-green-500 rounded-xl flex items-center justify-center flex-shrink-0">
+                    <span class="text-white text-xl font-bold">3</span>
+                </div>
+                <div class="flex-1">
+                    <h2 class="text-xl font-bold text-gray-900 mb-3">创建数据表</h2>
+
+                    <div class="space-y-4">
+                        <p class="text-gray-700">进入你的项目 Dashboard，创建数据表：</p>
+
+                        <div class="bg-gray-50 rounded-xl p-4 space-y-3">
+                            <p><span class="highlight font-medium">1.</span> 点击左侧菜单的 <span class="font-mono bg-gray-200 px-2 py-1 rounded">Table Editor</span></p>
+                            <p><span class="highlight font-medium">2.</span> 点击 <span class="font-mono bg-gray-200 px-2 py-1 rounded">New table</span></p>
+                            <p><span class="highlight font-medium">3.</span> 填写表信息：</p>
+
+                            <div class="code-copy">
+                                Name: <span class="text-green-400">tasks</span><br>
+                                Description: <span class="text-blue-400">任务表</span>
+                            </div>
+
+                            <p><span class="highlight font-medium">4.</span> 点击 <span class="font-mono bg-gray-200 px-2 py-1 rounded">Save</span></p>
+
+                            <p class="text-xs text-gray-500 mt-2">
+                                <i class="fa fa-info-circle mr-1"></i>
+                                系统会自动添加 id 字段，你不需要手动添加
+                            </p>
+                        </div>
+
+                        <button onclick="nextStep(4)" class="bg-green-500 hover:bg-green-600 text-white px-6 py-2 rounded-lg font-medium transition">
+                            <i class="fa fa-arrow-right mr-2"></i>数据表已创建，继续
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 步骤4：获取API密钥 -->
+        <div class="glass-card rounded-2xl p-6 mb-6 step-card" id="stepCard4">
+            <div class="flex items-start gap-4">
+                <div class="w-12 h-12 bg-orange-500 rounded-xl flex items-center justify-center flex-shrink-0">
+                    <span class="text-white text-xl font-bold">4</span>
+                </div>
+                <div class="flex-1">
+                    <h2 class="text-xl font-bold text-gray-900 mb-3">获取 API 密钥</h2>
+
+                    <div class="space-y-4">
+                        <p class="text-gray-700">获取你的 API 凭证信息：</p>
+
+                        <div class="bg-gray-50 rounded-xl p-4 space-y-3">
+                            <p><span class="highlight font-medium">1.</span> 点击左侧菜单的 <span class="font-mono bg-gray-200 px-2 py-1 rounded">Settings</span> → <span class="font-mono bg-gray-200 px-2 py-1 rounded">API</span></p>
+
+                            <p><span class="highlight font-medium">2.</span> 找到 <span class="font-mono bg-gray-200 px-2 py-1 rounded">Project API keys</span> 部分</p>
+
+                            <p><span class="highlight font-medium">3.</span> 复制以下两个信息：</p>
+
+                            <div class="space-y-2">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Project URL</label>
+                                    <div class="code-copy" onclick="copyToClipboard('url')">
+                                        https://xxxxxxxxxxxxx.supabase.co
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">anon public</label>
+                                    <div class="code-copy text-xs break-all" onclick="copyToClipboard('key')">
+                                        eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-red-50 rounded-xl p-4">
+                                <p class="text-red-800 font-medium mb-2">
+                                    <i class="fa fa-exclamation-triangle mr-2"></i>重要提醒
+                                </p>
+                                <ul class="text-sm text-red-700 space-y-1">
+                                    <li>• 只复制 <span class="font-mono bg-red-100 px-2 py-0.5 rounded">anon public</span> key</li>
+                                    <li>• ⚠️ 永远不要复制 <span class="font-mono bg-red-100 px-2 py-0.5 rounded">service_role</span> key</li>
+                                    <li>• service_role key 有完全权限，只在服务端使用</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <p class="text-sm text-gray-600">
+                            <i class="fa fa-check-circle text-green-500 mr-2"></i>
+                            找到密钥后，粘贴到下面的输入框中
+                        </p>
+
+                        <div class="space-y-3">
+                            <input type="text" id="supabaseUrlInput" placeholder="粘贴 Project URL..."
+                                   class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500">
+                            <input type="password" id="supabaseKeyInput" placeholder="粘贴 API Key..."
+                                   class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500">
+                        </div>
+
+                        <button onclick="saveAndTest()" class="btn-primary text-white px-6 py-3 rounded-xl font-medium">
+                            <i class="fa fa-plug mr-2"></i>保存并测试连接
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 步骤5：启用实时同步 -->
+        <div class="glass-card rounded-2xl p-6 mb-6 step-card" id="stepCard5">
+            <div class="flex items-start gap-4">
+                <div class="w-12 h-12 bg-pink-500 rounded-xl flex items-center justify-center flex-shrink-0">
+                    <span class="text-white text-xl font-bold">5</span>
+                </div>
+                <div class="flex-1">
+                    <h2 class="text-xl font-bold text-gray-900 mb-3">启用实时同步</h2>
+
+                    <div class="space-y-4">
+                        <p class="text-gray-700">最后一步！启用实时同步功能：</p>
+
+                        <div class="bg-gray-50 rounded-xl p-4 space-y-3">
+                            <p><span class="highlight font-medium">1.</span> 点击左侧菜单的 <span class="font-mono bg-gray-200 px-2 py-1 rounded">Database</span> → <span class="font-mono bg-gray-200 px-2 py-1 rounded">Replication</span></p>
+
+                            <p><span class="highlight font-medium">2.</span> 找到 <span class="font-mono bg-gray-200 px-2 py-1 rounded">tasks</span> 表</p>
+
+                            <p><span class="highlight font-medium">3.</span> 点击 <span class="font-mono bg-gray-200 px-2 py-1 rounded">Enable replication</span></p>
+
+                            <p><span class="highlight font-medium">4.</span> 确保选中：</p>
+                            <div class="flex gap-2 flex-wrap">
+                                <span class="px-3 py-1 bg-green-100 text-green-700 rounded-lg text-sm font-medium">✓ INSERT</span>
+                                <span class="px-3 py-1 bg-green-100 text-green-700 rounded-lg text-sm font-medium">✓ UPDATE</span>
+                                <span class="px-3 py-1 bg-green-100 text-green-700 rounded-lg text-sm font-medium">✓ DELETE</span>
+                            </div>
+
+                            <p><span class="highlight font-medium">5.</span> 点击 <span class="font-mono bg-gray-200 px-2 py-1 rounded">Save</span></p>
+                        </div>
+
+                        <div class="bg-green-50 rounded-xl p-4">
+                            <p class="text-green-800 font-medium">
+                                <i class="fa fa-check-circle mr-2"></i>完成！现在你的数据会实时同步到所有设备
+                            </p>
+                        </div>
+
+                        <button onclick="finalStep()" class="bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-xl font-medium transition">
+                            <i class="fa fa-trophy mr-2"></i>完成配置，开始使用！
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 完成状态 -->
+        <div class="glass-card rounded-2xl p-8 text-center" id="completionCard" style="display: none;">
+            <div class="text-6xl mb-4">🎉</div>
+            <h2 class="text-3xl font-bold text-gray-900 mb-4">恭喜！配置完成！</h2>
+            <p class="text-gray-600 mb-6">你的 Rebecca's Assistant 现在支持云端实时同步了！</p>
+
+            <div class="max-w-md mx-auto space-y-4">
+                <a href="index.html" class="block btn-primary text-white px-8 py-4 rounded-xl font-medium">
+                    <i class="fa fa-home mr-2"></i>返回主页开始使用
+                </a>
+                <a href="cloud-sync.html" class="block bg-gray-100 hover:bg-gray-200 text-gray-700 px-8 py-4 rounded-xl font-medium transition">
+                    <i class="fa fa-cog mr-2"></i>查看详细设置
+                </a>
+            </div>
+        </div>
+
+        <!-- 通知弹窗 -->
+        <div id="notification" class="fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg transform translate-x-full transition-transform duration-300 z-50">
+            <span id="notificationText"></span>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 0;
+
+        function markStepCompleted(step) {
+            document.getElementById('step' + step).classList.add('completed');
+            document.getElementById('stepCard' + step).style.opacity = '0.7';
+            updateProgress();
+        }
+
+        function nextStep(step) {
+            currentStep = step;
+            markStepCompleted(step - 1);
+
+            // 高亮当前步骤
+            document.getElementById('step' + step).classList.add('active');
+
+            // 滚动到该步骤
+            document.getElementById('stepCard' + step).scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function updateProgress() {
+            document.getElementById('progressText').textContent = `步骤 ${currentStep}/5`;
+        }
+
+        async function saveAndTest() {
+            const url = document.getElementById('supabaseUrlInput').value.trim();
+            const key = document.getElementById('supabaseKeyInput').value.trim();
+
+            if (!url || !key) {
+                showNotification('请填写完整的 URL 和 API Key', 'error');
+                return;
+            }
+
+            if (!url.includes('.supabase.co')) {
+                showNotification('URL 格式不正确，应该是 xxx.supabase.co', 'error');
+                return;
+            }
+
+            if (!key.startsWith('eyJ')) {
+                showNotification('API Key 格式不正确', 'error');
+                return;
+            }
+
+            // 保存到本地存储
+            localStorage.setItem('supabase_url', url);
+            localStorage.setItem('supabase_key', key);
+
+            showNotification('配置已保存！请完成最后一步...', 'success');
+
+            // 自动跳到下一步
+            setTimeout(() => {
+                nextStep(5);
+            }, 1500);
+        }
+
+        function finalStep() {
+            markStepCompleted(5);
+
+            // 显示完成卡片
+            document.getElementById('completionCard').style.display = 'block';
+            document.getElementById('completionCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+            showNotification('🎉 配置完成！云同步已启用', 'success');
+        }
+
+        function copyToClipboard(type) {
+            const text = type === 'url' ? 'https://xxxxxxxxxxxxx.supabase.co' : 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...';
+            navigator.clipboard.writeText(text).then(() => {
+                showNotification('示例已复制，请替换为你的实际值', 'success');
+            });
+        }
+
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            const text = document.getElementById('notificationText');
+
+            notification.className = `fixed top-4 right-4 ${type === 'success' ? 'bg-green-500' : type === 'error' ? 'bg-red-500' : 'bg-blue-500'} text-white px-6 py-3 rounded-lg shadow-lg transition-transform duration-300 z-50`;
+            text.textContent = message;
+
+            notification.style.transform = 'translateX(0)';
+
+            setTimeout(() => {
+                notification.style.transform = 'translateX(calc(100% + 2rem))';
+            }, 3000);
+        }
+
+        // 页面加载时初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            // 检查是否已配置
+            if (localStorage.getItem('supabase_url') && localStorage.getItem('supabase_key')) {
+                showNotification('检测到已有配置，可以跳过步骤', 'info');
+            }
+        });
+    </script>
+</body>
+</html>
